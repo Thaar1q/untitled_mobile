@@ -1,7 +1,3 @@
-import 'dart:io';
-
-// ---- Base Class ----
-
 class Mahasiswa {
   String? nama;
   int? nim;

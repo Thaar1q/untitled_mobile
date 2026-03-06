@@ -1,5 +1,3 @@
-import 'dart:io';
-
 class Mahasiswa {
   String? nama;
   int? nim;
