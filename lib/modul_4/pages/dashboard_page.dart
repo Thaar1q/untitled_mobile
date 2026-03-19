@@ -116,6 +116,101 @@ class DashboardPage extends ConsumerWidget {
                                 MaterialPageRoute(builder: (_) => const MahasiswaPage())),
                             ),
                           ),
+                          const SizedBox(height: AppConstants.paddingLarge),
+                          Text(
+                            'AKSES CEPAT',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                          const SizedBox(height: AppConstants.paddingMedium),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _QuickActionTile(
+                                  icon: Icons.school_outlined,
+                                  title: 'Mahasiswa',
+                                  subtitle: 'Kelola data',
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const MahasiswaPage(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppConstants.paddingSmall),
+                              Expanded(
+                                child: _QuickActionTile(
+                                  icon: Icons.badge_outlined,
+                                  title: 'Dosen',
+                                  subtitle: 'Lihat profil',
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const DosenPage(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppConstants.paddingSmall),
+                              Expanded(
+                                child: _QuickActionTile(
+                                  icon: Icons.how_to_reg_outlined,
+                                  title: 'Aktif',
+                                  subtitle: 'Status kuliah',
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const MahasiswaAktifPage(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppConstants.paddingLarge),
+                          Text(
+                            'RINGKASAN HARI INI',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                          const SizedBox(height: AppConstants.paddingMedium),
+                          _SummaryCard(
+                            title: 'Target Pembaruan Data',
+                            description:
+                                'Sinkronisasi data mahasiswa, dosen, dan status aktif sudah berjalan normal.',
+                            icon: Icons.sync_rounded,
+                            color: AppTheme.accentColor,
+                          ),
+                          const SizedBox(height: AppConstants.paddingSmall),
+                          _SummaryCard(
+                            title: 'Monitoring Akademik',
+                            description:
+                                'Periksa mahasiswa aktif untuk memastikan distribusi kelas dan semester tetap seimbang.',
+                            icon: Icons.insights_outlined,
+                            color: AppTheme.successColor,
+                          ),
+                          const SizedBox(height: AppConstants.paddingSmall),
+                          _SummaryCard(
+                            title: 'Aksi Selanjutnya',
+                            description:
+                                'Lakukan pull-to-refresh atau gunakan tombol muat ulang di masing-masing menu untuk data terbaru.',
+                            icon: Icons.task_alt_outlined,
+                            color: AppTheme.warningColor,
+                          ),
                         ],
                       ],
                     ), // Column
@@ -129,4 +224,126 @@ class DashboardPage extends ConsumerWidget {
     ); // Scaffold
   }
 
+}
+
+class _QuickActionTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _QuickActionTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(AppConstants.paddingMedium),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
+            border: Border.all(color: cs.outline),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: AppTheme.accentColor, size: 20),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                style: GoogleFonts.inter(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: cs.onSurface,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  final String title;
+  final String description;
+  final IconData icon;
+  final Color color;
+
+  const _SummaryCard({
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(AppConstants.paddingMedium),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
+        border: Border.all(color: cs.outline),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

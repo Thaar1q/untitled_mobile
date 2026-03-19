@@ -171,9 +171,7 @@ class DashboardHeader extends ConsumerWidget {
               children: [
                 // Theme toggle
                 _HeaderButton(
-                  onTap: () => ref
-                      .read(themeModeProvider.notifier)
-                      .state = !isDark,
+                  onTap: () => ref.read(themeModeProvider.notifier).toggleTheme(),
                   child: Icon(
                     isDark
                         ? Icons.light_mode_outlined
