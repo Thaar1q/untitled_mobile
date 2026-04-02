@@ -1,21 +1,24 @@
 import 'dart:convert';
 
+import '../../core/services/dio_client.dart';
 import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
 
 import 'mahasiswa_model.dart';
 
 class MahasiswaData {
-  static const _baseUrl = 'https://jsonplaceholder.typicode.com/comments';
-  static const int _maxItems = 60;
-  static final Dio _dio = Dio();
+  MahasiswaData({required DioClient dioClient}) : _dio = dioClient.dio;
 
-  static Future<List<MahasiswaModel>> getMahasiswa({bool useDio = true}) {
+  static const _endpoint = '/comments';
+  static const int _maxItems = 60;
+  final Dio _dio;
+
+  Future<List<MahasiswaModel>> getMahasiswa({bool useDio = true}) {
     return useDio ? getMahasiswaDio() : getMahasiswaHttp();
   }
 
-  static Future<List<MahasiswaModel>> getMahasiswaHttp() async {
-    final uri = Uri.parse(_baseUrl);
+  Future<List<MahasiswaModel>> getMahasiswaHttp() async {
+    final uri = Uri.parse('${DioClient.baseUrl}$_endpoint');
     final response = await http.get(uri);
 
     if (response.statusCode != 200) {
@@ -31,8 +34,8 @@ class MahasiswaData {
     return _normalize(mahasiswa);
   }
 
-  static Future<List<MahasiswaModel>> getMahasiswaDio() async {
-    final response = await _dio.get(_baseUrl);
+  Future<List<MahasiswaModel>> getMahasiswaDio() async {
+    final response = await _dio.get(_endpoint);
 
     if (response.statusCode != 200) {
       throw Exception(
@@ -51,7 +54,7 @@ class MahasiswaData {
     return _normalize(mahasiswa);
   }
 
-  static List<MahasiswaModel> _normalize(List<MahasiswaModel> list) {
+  List<MahasiswaModel> _normalize(List<MahasiswaModel> list) {
     list.sort((a, b) => a.id.compareTo(b.id));
     return list.take(_maxItems).toList();
   }

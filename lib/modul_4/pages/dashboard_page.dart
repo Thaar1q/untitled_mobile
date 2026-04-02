@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../core/constants/constants.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/common_widgets.dart';
+import '../dosen/pages/dosen_page.dart';
+import '../dosen/providers/dosen_provider.dart';
+import '../mahasiswa/pages/mahasiswa_page.dart';
+import '../mahasiswa/providers/mahasiswa_provider.dart';
+import '../mahasiswa_aktif/pages/mahasiswa_aktif_page.dart';
+import '../mahasiswa_aktif/providers/mahasiswa_aktif_provider.dart';
+import '../profile/pages/profile_page.dart';
 import '../providers/riverpod_dashboard_provider.dart';
 import '../widgets/dashboard_widgets.dart';
-import '../dosen/pages/dosen_page.dart';
-import '../mahasiswa/pages/mahasiswa_page.dart';
-import '../mahasiswa_aktif/pages/mahasiswa_aktif_page.dart';
-import '../profile/pages/profile_page.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -17,14 +21,18 @@ class DashboardPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardState = ref.watch(dashboardNotifierProvider);
+    final savedDosenCount = ref.watch(savedDosenCountProvider).valueOrNull ?? 0;
+    final savedMahasiswaCount =
+        ref.watch(savedMahasiswaCountProvider).valueOrNull ?? 0;
+    final savedMahasiswaAktifCount =
+        ref.watch(savedMahasiswaAktifUsersProvider).valueOrNull?.length ?? 0;
 
     return Scaffold(
       body: dashboardState.when(
         loading: () => const LoadingWidget(),
         error: (error, _) => CustomErrorWidget(
           message: 'Gagal memuat data: $error',
-          onRetry: () =>
-              ref.read(dashboardNotifierProvider.notifier).refresh(),
+          onRetry: () => ref.read(dashboardNotifierProvider.notifier).refresh(),
         ),
         data: (dashboardData) {
           final stats = dashboardData.stats;
@@ -34,7 +42,6 @@ class DashboardPage extends ConsumerWidget {
                 ref.read(dashboardNotifierProvider.notifier).refresh(),
             child: CustomScrollView(
               slivers: [
-                // Header
                 SliverToBoxAdapter(
                   child: DashboardHeader(
                     userName: dashboardData.userName,
@@ -50,7 +57,6 @@ class DashboardPage extends ConsumerWidget {
                     color: Theme.of(context).colorScheme.outline,
                   ),
                 ),
-                // Bento stats grid
                 SliverPadding(
                   padding: const EdgeInsets.all(AppConstants.paddingLarge),
                   sliver: SliverToBoxAdapter(
@@ -62,22 +68,27 @@ class DashboardPage extends ConsumerWidget {
                           style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                             letterSpacing: 1.0,
                           ),
                         ),
                         const SizedBox(height: AppConstants.paddingMedium),
-                        if (stats.length == 4) ...[  
+                        if (stats.length == 4) ...[
                           SizedBox(
                             height: 150,
                             child: StatCard(
                               stats: stats[0],
                               index: 0,
                               showSubtitle: true,
-                              onTap: () => Navigator.push(context,
-                                MaterialPageRoute(builder: (_) => const MahasiswaPage())),
+                              savedCount: savedMahasiswaCount,
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const MahasiswaPage(),
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(height: AppConstants.paddingSmall),
@@ -89,18 +100,30 @@ class DashboardPage extends ConsumerWidget {
                                   child: StatCard(
                                     stats: stats[1],
                                     index: 1,
-                                    onTap: () => Navigator.push(context,
-                                      MaterialPageRoute(builder: (_) => const MahasiswaAktifPage())),
+                                    savedCount: savedMahasiswaAktifCount,
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const MahasiswaAktifPage(),
+                                      ),
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(
-                                    width: AppConstants.paddingSmall),
+                                  width: AppConstants.paddingSmall,
+                                ),
                                 Expanded(
                                   child: StatCard(
                                     stats: stats[2],
                                     index: 2,
-                                    onTap: () => Navigator.push(context,
-                                      MaterialPageRoute(builder: (_) => const DosenPage())),
+                                    savedCount: savedDosenCount,
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const DosenPage(),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -112,8 +135,12 @@ class DashboardPage extends ConsumerWidget {
                             child: StatCard(
                               stats: stats[3],
                               index: 3,
-                              onTap: () => Navigator.push(context,
-                                MaterialPageRoute(builder: (_) => const MahasiswaPage())),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const MahasiswaPage(),
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(height: AppConstants.paddingLarge),
@@ -122,9 +149,9 @@ class DashboardPage extends ConsumerWidget {
                             style: GoogleFonts.inter(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
                               letterSpacing: 1.0,
                             ),
                           ),
@@ -175,55 +202,18 @@ class DashboardPage extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(height: AppConstants.paddingLarge),
-                          Text(
-                            'RINGKASAN HARI INI',
-                            style: GoogleFonts.inter(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                          const SizedBox(height: AppConstants.paddingMedium),
-                          _SummaryCard(
-                            title: 'Target Pembaruan Data',
-                            description:
-                                'Sinkronisasi data mahasiswa, dosen, dan status aktif sudah berjalan normal.',
-                            icon: Icons.sync_rounded,
-                            color: AppTheme.accentColor,
-                          ),
-                          const SizedBox(height: AppConstants.paddingSmall),
-                          _SummaryCard(
-                            title: 'Monitoring Akademik',
-                            description:
-                                'Periksa mahasiswa aktif untuk memastikan distribusi kelas dan semester tetap seimbang.',
-                            icon: Icons.insights_outlined,
-                            color: AppTheme.successColor,
-                          ),
-                          const SizedBox(height: AppConstants.paddingSmall),
-                          _SummaryCard(
-                            title: 'Aksi Selanjutnya',
-                            description:
-                                'Lakukan pull-to-refresh atau gunakan tombol muat ulang di masing-masing menu untuk data terbaru.',
-                            icon: Icons.task_alt_outlined,
-                            color: AppTheme.warningColor,
-                          ),
                         ],
                       ],
-                    ), // Column
-                  ), // SliverToBoxAdapter
-                ), // SliverPadding
+                    ),
+                  ),
+                ),
               ],
-            ), // CustomScrollView
-          ); // RefreshIndicator
+            ),
+          );
         },
       ),
-    ); // Scaffold
+    );
   }
-
 }
 
 class _QuickActionTile extends StatelessWidget {
@@ -278,71 +268,6 @@ class _QuickActionTile extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SummaryCard extends StatelessWidget {
-  final String title;
-  final String description;
-  final IconData icon;
-  final Color color;
-
-  const _SummaryCard({
-    required this.title,
-    required this.description,
-    required this.icon,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(AppConstants.paddingMedium),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-        border: Border.all(color: cs.outline),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, color: color, size: 18),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: cs.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  description,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

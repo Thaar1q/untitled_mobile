@@ -10,6 +10,7 @@ class StatCard extends ConsumerWidget {
   final DashboardStats stats;
   final int index;
   final bool showSubtitle;
+  final int savedCount;
   final VoidCallback? onTap;
 
   const StatCard({
@@ -17,6 +18,7 @@ class StatCard extends ConsumerWidget {
     required this.stats,
     required this.index,
     this.showSubtitle = false,
+    this.savedCount = 0,
     this.onTap,
   });
 
@@ -52,14 +54,39 @@ class StatCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  stats.title,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    color: cs.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: 0.2,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        stats.title,
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: cs.onSurfaceVariant,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                    ),
+                    if (savedCount > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.accentColor.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '$savedCount tersimpan',
+                          style: GoogleFonts.inter(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.accentColor,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 const Spacer(),
                 Text(
@@ -171,7 +198,8 @@ class DashboardHeader extends ConsumerWidget {
               children: [
                 // Theme toggle
                 _HeaderButton(
-                  onTap: () => ref.read(themeModeProvider.notifier).toggleTheme(),
+                  onTap: () =>
+                      ref.read(themeModeProvider.notifier).toggleTheme(),
                   child: Icon(
                     isDark
                         ? Icons.light_mode_outlined

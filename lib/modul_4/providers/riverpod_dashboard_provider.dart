@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../dosen/providers/dosen_provider.dart';
 import '../core/services/app_preferences.dart';
 import '../data/models/dashboard_model.dart';
 import '../data/repositories/dashboard_repository.dart';
 
 final dashboardRepositoryProvider = Provider<DashboardRepository>(
-  (ref) => DashboardRepository(),
+  (ref) =>
+      DashboardRepository(dosenRepository: ref.watch(dosenRepositoryProvider)),
 );
 
 class DashboardNotifier extends StateNotifier<AsyncValue<DashboardData>> {
@@ -35,8 +37,8 @@ class DashboardNotifier extends StateNotifier<AsyncValue<DashboardData>> {
 
 final dashboardNotifierProvider =
     StateNotifierProvider<DashboardNotifier, AsyncValue<DashboardData>>((ref) {
-  return DashboardNotifier(ref.watch(dashboardRepositoryProvider));
-});
+      return DashboardNotifier(ref.watch(dashboardRepositoryProvider));
+    });
 
 final selectedStatIndexProvider = StateProvider<int>((ref) => 0);
 
